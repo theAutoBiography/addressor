@@ -140,9 +140,26 @@ class AddressCodes {
   findNearby(lat, lng, radiusMeters = 100) {
     const nearby = [];
 
+    // Optimization: Calculate bounding box first (cheap comparison)
+    // 1 degree latitude ≈ 111km, 1 degree longitude ≈ 111km * cos(latitude)
+    const latDelta = (radiusMeters / 111000); // degrees
+    const lngDelta = (radiusMeters / (111000 * Math.cos(lat * Math.PI / 180))); // degrees
+
+    const minLat = lat - latDelta;
+    const maxLat = lat + latDelta;
+    const minLng = lng - lngDelta;
+    const maxLng = lng + lngDelta;
+
     for (const [code, building] of Object.entries(this.buildings)) {
       if (!building.lat || !building.lng) continue;
 
+      // Fast bounding box check (avoids expensive haversine for most buildings)
+      if (building.lat < minLat || building.lat > maxLat ||
+          building.lng < minLng || building.lng > maxLng) {
+        continue; // Skip buildings outside bounding box
+      }
+
+      // Only calculate precise distance for buildings inside bounding box
       const distance = this.haversineDistance(
         lat, lng,
         building.lat, building.lng

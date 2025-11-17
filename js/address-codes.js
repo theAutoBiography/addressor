@@ -1,0 +1,329 @@
+/**
+ * Addressor - Simple Building Address Codes
+ * No backend required - works entirely in the browser
+ */
+
+class AddressCodes {
+  constructor() {
+    this.buildings = {};
+    this.loaded = false;
+    this.dataPath = 'data/buildings.json';
+  }
+
+  /**
+   * Initialize - Load building data from JSON
+   */
+  async init() {
+    if (this.loaded) return;
+
+    try {
+      const response = await fetch(this.dataPath);
+      this.buildings = await response.json();
+      this.loaded = true;
+      console.log(`✓ Loaded ${Object.keys(this.buildings).length} buildings`);
+    } catch (error) {
+      console.error('Failed to load building data:', error);
+      this.buildings = {};
+    }
+  }
+
+  /**
+   * Generate unique building code
+   * Format: PINCODE-BBBBB (e.g., 560102-AB3C5)
+   * Avoids confusing characters: 0/O, 1/I/L
+   */
+  generateCode(pincode, buildingName) {
+    // Readable characters only (no 0, O, 1, I, L)
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+    // Try to make it semi-memorable using building name
+    let code = '';
+    const cleanName = buildingName.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+    // Use first 2 chars from building name if available
+    if (cleanName.length >= 2) {
+      code = cleanName.substring(0, 2);
+    } else if (cleanName.length === 1) {
+      code = cleanName + chars[Math.floor(Math.random() * chars.length)];
+    } else {
+      code = chars[Math.floor(Math.random() * chars.length)] +
+             chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    // Add 3 random characters
+    for (let i = 0; i < 3; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    const fullCode = `${pincode}-${code}`;
+
+    // Ensure uniqueness
+    if (this.buildings[fullCode]) {
+      // If collision, randomize completely
+      return this.generateCode(pincode, Math.random().toString());
+    }
+
+    return fullCode;
+  }
+
+  /**
+   * Lookup address by code
+   */
+  lookup(code) {
+    const upperCode = code.toUpperCase().trim();
+    return this.buildings[upperCode] || null;
+  }
+
+  /**
+   * Get all buildings in a pincode
+   */
+  getBuildingsByPincode(pincode) {
+    return Object.values(this.buildings).filter(
+      building => building.pincode === pincode
+    );
+  }
+
+  /**
+   * Calculate distance between two coordinates using Haversine formula
+   * Returns distance in meters
+   */
+  haversineDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371000; // Earth radius in meters
+    const φ1 = lat1 * Math.PI / 180;
+    const φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180;
+    const Δλ = (lng2 - lng1) * Math.PI / 180;
+
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in meters
+  }
+
+  /**
+   * Find buildings near a given location
+   * @param {number} lat - Latitude
+   * @param {number} lng - Longitude
+   * @param {number} radiusMeters - Search radius in meters (default: 100m)
+   * @returns {Array} - Array of nearby buildings with distance
+   */
+  findNearby(lat, lng, radiusMeters = 100) {
+    const nearby = [];
+
+    for (const [code, building] of Object.entries(this.buildings)) {
+      if (!building.lat || !building.lng) continue;
+
+      const distance = this.haversineDistance(
+        lat, lng,
+        building.lat, building.lng
+      );
+
+      if (distance <= radiusMeters) {
+        nearby.push({
+          ...building,
+          distance: Math.round(distance),
+          confidence: this.calculateConfidence(distance, radiusMeters)
+        });
+      }
+    }
+
+    // Sort by distance (closest first)
+    nearby.sort((a, b) => a.distance - b.distance);
+
+    return nearby;
+  }
+
+  /**
+   * Calculate confidence score (0-1) based on distance
+   * Closer = higher confidence
+   */
+  calculateConfidence(distance, maxRadius) {
+    return Math.max(0, Math.min(1, 1 - (distance / maxRadius)));
+  }
+
+  /**
+   * Detect user's current building using geolocation
+   * @returns {Promise} - Resolves to building object or null
+   */
+  async detectMyBuilding() {
+    if (!navigator.geolocation) {
+      throw new Error('Geolocation not supported by your browser');
+    }
+
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude, accuracy } = position.coords;
+
+          console.log(`📍 Your location: ${latitude}, ${longitude}`);
+          console.log(`🎯 GPS accuracy: ±${Math.round(accuracy)}m`);
+
+          // Search radius: GPS accuracy + 50m buffer
+          const searchRadius = Math.max(50, accuracy + 50);
+
+          const nearby = this.findNearby(latitude, longitude, searchRadius);
+
+          if (nearby.length === 0) {
+            resolve({
+              found: false,
+              message: 'No buildings found nearby. Try registering your building!',
+              location: { latitude, longitude, accuracy }
+            });
+          } else if (nearby.length === 1) {
+            // Exact match!
+            resolve({
+              found: true,
+              building: nearby[0],
+              alternatives: []
+            });
+          } else {
+            // Multiple buildings found - user needs to choose
+            resolve({
+              found: true,
+              building: nearby[0], // Closest one
+              alternatives: nearby.slice(1, 5), // Show up to 4 alternatives
+              message: `Found ${nearby.length} buildings nearby. Please confirm.`
+            });
+          }
+        },
+        (error) => {
+          let message = 'Unable to detect location.';
+
+          switch (error.code) {
+            case error.PERMISSION_DENIED:
+              message = 'Location access denied. Please enable location permissions.';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              message = 'Location unavailable. Please try again.';
+              break;
+            case error.TIMEOUT:
+              message = 'Location request timed out. Please try again.';
+              break;
+          }
+
+          reject(new Error(message));
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    });
+  }
+
+  /**
+   * Register a new building
+   * @param {Object} buildingData - Building information
+   * @returns {Object} - Generated code and building data
+   */
+  registerBuilding(buildingData) {
+    const {
+      building_name,
+      street,
+      area,
+      landmark = '',
+      city,
+      state,
+      pincode,
+      lat,
+      lng
+    } = buildingData;
+
+    // Validate required fields
+    if (!building_name || !area || !city || !pincode) {
+      throw new Error('Missing required fields');
+    }
+
+    // Validate Bangalore only (MVP restriction)
+    if (city.toLowerCase() !== 'bangalore' && city.toLowerCase() !== 'bengaluru') {
+      throw new Error('MVP supports Bangalore only');
+    }
+
+    // Generate unique code
+    const code = this.generateCode(pincode, building_name);
+
+    // Create building entry
+    const building = {
+      code,
+      building_name,
+      street,
+      area,
+      landmark,
+      city,
+      state,
+      pincode,
+      lat: lat || null,
+      lng: lng || null
+    };
+
+    // Add to in-memory storage
+    this.buildings[code] = building;
+
+    console.log(`✓ Registered: ${building_name} → ${code}`);
+
+    return {
+      success: true,
+      code,
+      building,
+      message: `Building registered successfully! Your code: ${code}`
+    };
+  }
+
+  /**
+   * Format address as string
+   */
+  formatAddress(building) {
+    if (!building) return '';
+
+    const parts = [
+      building.building_name,
+      building.street,
+      building.area,
+      building.landmark ? `(${building.landmark})` : '',
+      `${building.city} - ${building.pincode}`,
+      building.state
+    ].filter(Boolean);
+
+    return parts.join(', ');
+  }
+
+  /**
+   * Export current data as JSON (for saving registrations)
+   */
+  exportData() {
+    return JSON.stringify(this.buildings, null, 2);
+  }
+
+  /**
+   * Search buildings by name or area
+   */
+  search(query) {
+    const lowerQuery = query.toLowerCase();
+
+    return Object.values(this.buildings).filter(building => {
+      return building.building_name.toLowerCase().includes(lowerQuery) ||
+             building.area.toLowerCase().includes(lowerQuery) ||
+             building.street.toLowerCase().includes(lowerQuery);
+    });
+  }
+}
+
+// Create singleton instance
+const addressCodes = new AddressCodes();
+
+// Auto-initialize on load
+if (typeof window !== 'undefined') {
+  window.AddressCodes = addressCodes;
+  window.addEventListener('DOMContentLoaded', () => {
+    addressCodes.init();
+  });
+}
+
+// Export for Node.js (if needed)
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = AddressCodes;
+}

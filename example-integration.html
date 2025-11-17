@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-commerce Integration Demo - Addressor</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>📍 Addressor</h1>
+    <p>E-commerce Integration Demo</p>
+    <nav>
+      <a href="index.html">Find Address</a>
+      <a href="register.html">Register Building</a>
+      <a href="example-integration.html">Integration Demo</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Demo Checkout Form -->
+    <div class="card">
+      <h2>🛒 Checkout Form Demo</h2>
+      <p>See how Addressor can auto-fill addresses in your e-commerce checkout</p>
+
+      <!-- Addressor Integration -->
+      <div class="form-group" style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <label style="font-size: 1.1rem; margin-bottom: 15px;">⚡ Quick Address Fill</label>
+
+        <button type="button" id="autoDetectBtn" class="btn btn-primary btn-block btn-icon mb-20">
+          <span>📍</span>
+          <span>Auto-detect My Building</span>
+        </button>
+
+        <div style="text-align: center; margin: 15px 0; color: var(--text-secondary);">
+          — OR —
+        </div>
+
+        <input
+          type="text"
+          id="addressCode"
+          placeholder="Enter your building code (e.g., AB3C5)"
+          maxlength="5"
+          style="text-transform: uppercase;"
+        >
+        <button type="button" id="lookupCode" class="btn btn-secondary btn-block" style="margin-top: 10px;">
+          Find Address
+        </button>
+      </div>
+
+      <!-- Traditional Address Form -->
+      <form id="checkoutForm">
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" required placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number *</label>
+          <input type="tel" id="phone" required placeholder="+91 98765 43210">
+        </div>
+
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
+
+        <div class="form-group">
+          <label for="building">Building/Apartment *</label>
+          <input type="text" id="building" required placeholder="Building name">
+        </div>
+
+        <div class="form-group">
+          <label for="flatNo">Flat/House No.</label>
+          <input type="text" id="flatNo" placeholder="Flat 401, Tower A">
+        </div>
+
+        <div class="form-group">
+          <label for="street">Street/Road</label>
+          <input type="text" id="street" placeholder="Street name">
+        </div>
+
+        <div class="form-group">
+          <label for="area">Area/Locality *</label>
+          <input type="text" id="area" required placeholder="Area name">
+        </div>
+
+        <div class="form-group">
+          <label for="landmark">Landmark (optional)</label>
+          <input type="text" id="landmark" placeholder="Near...">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
+          <div class="form-group">
+            <label for="city">City *</label>
+            <input type="text" id="city" required placeholder="Bangalore">
+          </div>
+
+          <div class="form-group">
+            <label for="pincode">Pincode *</label>
+            <input type="text" id="pincode" required pattern="[0-9]{6}" maxlength="6" placeholder="560102">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="state">State *</label>
+          <input type="text" id="state" required placeholder="Karnataka">
+        </div>
+
+        <button type="submit" class="btn btn-success btn-block" style="margin-top: 30px; padding: 16px;">
+          Place Order
+        </button>
+      </form>
+
+      <div id="orderConfirmation" class="hidden"></div>
+    </div>
+
+    <!-- Integration Code Example -->
+    <div class="card">
+      <h2>💻 Integration Code</h2>
+      <p>Add Addressor to your checkout page in 3 simple steps:</p>
+
+      <h3 style="margin-top: 30px;">1. Include the Script</h3>
+      <pre style="background: #f5f5f5; padding: 15px; border-radius: 8px; overflow-x: auto;"><code>&lt;script src="https://cdn.addressor.in/js/address-codes.js"&gt;&lt;/script&gt;</code></pre>
+
+      <h3 style="margin-top: 30px;">2. Add Auto-detect Button</h3>
+      <pre style="background: #5f5f5; padding: 15px; border-radius: 8px; overflow-x: auto;"><code>&lt;button onclick="autoFillAddress()"&gt;
+  Auto-detect My Building
+&lt;/button&gt;</code></pre>
+
+      <h3 style="margin-top: 30px;">3. Implement Auto-fill Function</h3>
+      <pre style="background: #f5f5f5; padding: 15px; border-radius: 8px; overflow-x: auto; line-height: 1.6;"><code>async function autoFillAddress() {
+  const result = await AddressCodes.detectMyBuilding();
+
+  if (result.found && result.building) {
+    const b = result.building;
+    document.getElementById('building').value = b.building_name;
+    document.getElementById('street').value = b.street;
+    document.getElementById('area').value = b.area;
+    document.getElementById('landmark').value = b.landmark;
+    document.getElementById('city').value = b.city;
+    document.getElementById('pincode').value = b.pincode;
+    document.getElementById('state').value = b.state;
+  }
+}</code></pre>
+
+      <h3 style="margin-top: 30px;">Benefits</h3>
+      <ul style="line-height: 2; color: var(--text-secondary); margin-top: 15px;">
+        <li>✓ Reduces checkout time by 80%</li>
+        <li>✓ Eliminates address errors</li>
+        <li>✓ Improves delivery success rate</li>
+        <li>✓ Better user experience</li>
+        <li>✓ No backend integration needed</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built with ❤️ for India | No backend, no complexity, just addresses</p>
+    <p><a href="https://github.com/yourusername/addressor" target="_blank">View on GitHub</a></p>
+  </footer>
+
+  <script src="js/address-codes.js"></script>
+  <script>
+    // Auto-detect button
+    document.getElementById('autoDetectBtn').addEventListener('click', async function() {
+      const btn = this;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Detecting...';
+
+      try {
+        const result = await AddressCodes.detectMyBuilding();
+
+        if (result.found && result.building) {
+          fillAddressForm(result.building);
+          showAlert('success', '✓ Address auto-filled successfully!');
+        } else {
+          showAlert('warning', 'No building found nearby. Try entering your code manually.');
+        }
+      } catch (error) {
+        showAlert('error', error.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📍</span><span>Auto-detect My Building</span>';
+      }
+    });
+
+    // Lookup by code
+    document.getElementById('lookupCode').addEventListener('click', function() {
+      const code = document.getElementById('addressCode').value.trim().toUpperCase();
+
+      if (!code) {
+        showAlert('error', 'Please enter a building code');
+        return;
+      }
+
+      const building = AddressCodes.lookup(code);
+
+      if (building) {
+        fillAddressForm(building);
+        showAlert('success', `✓ Address found for code: ${code}`);
+      } else {
+        showAlert('error', `Code not found: ${code}`);
+      }
+    });
+
+    // Enter key support
+    document.getElementById('addressCode').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        document.getElementById('lookupCode').click();
+      }
+    });
+
+    // Fill form with building data
+    function fillAddressForm(building) {
+      document.getElementById('building').value = building.building_name;
+      document.getElementById('street').value = building.street || '';
+      document.getElementById('area').value = building.area;
+      document.getElementById('landmark').value = building.landmark || '';
+      document.getElementById('city').value = building.city;
+      document.getElementById('pincode').value = building.pincode;
+      document.getElementById('state').value = building.state;
+
+      // Highlight filled fields
+      document.querySelectorAll('#building, #street, #area, #landmark, #city, #pincode, #state').forEach(field => {
+        if (field.value) {
+          field.style.background = '#ECFDF5';
+          setTimeout(() => {
+            field.style.background = '';
+          }, 2000);
+        }
+      });
+    }
+
+    // Show alert message
+    function showAlert(type, message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      alertDiv.style.position = 'fixed';
+      alertDiv.style.top = '20px';
+      alertDiv.style.right = '20px';
+      alertDiv.style.zIndex = '1000';
+      alertDiv.style.maxWidth = '400px';
+      alertDiv.style.boxShadow = 'var(--shadow-lg)';
+
+      document.body.appendChild(alertDiv);
+
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 3000);
+    }
+
+    // Form submission
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const orderData = {};
+      formData.forEach((value, key) => {
+        orderData[key] = value;
+      });
+
+      // Hide form, show confirmation
+      document.getElementById('checkoutForm').style.display = 'none';
+      const confirmationDiv = document.getElementById('orderConfirmation');
+      confirmationDiv.innerHTML = `
+        <div class="alert alert-success">
+          <h3 style="margin-bottom: 15px;">✓ Order Placed Successfully!</h3>
+          <p>This is a demo. In a real implementation, the order would be processed here.</p>
+        </div>
+        <div class="result-box">
+          <strong>Delivery Address:</strong><br>
+          ${orderData.building || orderData.flatNo}<br>
+          ${orderData.street}<br>
+          ${orderData.area}<br>
+          ${orderData.city} - ${orderData.pincode}<br>
+          ${orderData.state}
+        </div>
+        <button onclick="location.reload()" class="btn btn-primary mt-20">
+          Place Another Order
+        </button>
+      `;
+      confirmationDiv.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

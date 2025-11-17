@@ -1,0 +1,189 @@
+# Addressor - Simple Building Address Codes for India
+
+A lightweight, **no-backend** solution for building-level address codes in India. Each building gets a unique, memorable code that can be used for deliveries, navigation, and form auto-fill.
+
+## MVP Scope: Bangalore Only
+
+This MVP focuses exclusively on Bangalore to validate the concept before expanding to other cities.
+
+## How It Works
+
+### Address Code Format
+```
+PINCODE-BBBBB
+```
+- **PINCODE**: 6-digit postal code
+- **BBBBB**: 5-character unique building code (avoids confusing characters like 0/O, 1/I/L)
+
+**Example**: `560102-AB3C5` → Purva Riviera, Marathahalli
+
+### Core Features
+
+1. **Geolocation-Based Detection**
+   - Enable location → Auto-detect your building
+   - Uses GPS coordinates + haversine distance
+   - Accuracy: 20-50 meters (building-level)
+
+2. **Simple Code Lookup**
+   - Enter code → Get full address
+   - Works offline after first load
+   - No API calls needed
+
+3. **Building Registration**
+   - Add your building to the database
+   - Generates unique code automatically
+   - Crowdsourced data collection
+
+4. **E-commerce Integration**
+   - Auto-fill checkout forms
+   - One-click address selection
+   - Reduces delivery errors
+
+## Architecture
+
+```
+📦 Addressor (Static Files Only)
+├── index.html              # Main lookup interface
+├── register.html           # Building registration form
+├── example-integration.html # E-commerce checkout demo
+├── data/
+│   └── buildings.json      # Building database (static JSON)
+├── js/
+│   └── address-codes.js    # Core logic (no dependencies)
+└── css/
+    └── styles.css          # Simple styling
+```
+
+### Why No Backend?
+
+- **Simplicity**: Just HTML/CSS/JS - deploy anywhere
+- **Speed**: No API latency, works offline
+- **Cost**: $0 hosting (GitHub Pages, Netlify, Vercel)
+- **Scale**: CDN handles millions of requests
+- **Privacy**: No server-side tracking
+
+## Quick Start
+
+### 1. Try the Demo
+
+```bash
+# Clone the repo
+git clone https://github.com/yourusername/addressor.git
+cd addressor
+
+# Open in browser
+open index.html
+```
+
+Or visit: [Live Demo](#) (coming soon)
+
+### 2. Find Your Building
+
+1. Open `index.html`
+2. Click "Use My Location"
+3. System auto-detects nearby buildings
+4. Confirm your building → Get your code
+
+### 3. Register a New Building
+
+1. Open `register.html`
+2. Fill building details (or use GPS)
+3. Submit → Get unique code
+4. Share with neighbors
+
+## Integration Example
+
+Add to your e-commerce checkout:
+
+```html
+<script src="js/address-codes.js"></script>
+
+<button onclick="detectAddress()">Auto-fill Address</button>
+
+<script>
+async function detectAddress() {
+  const building = await AddressCodes.detectMyBuilding();
+
+  if (building) {
+    document.getElementById('building').value = building.building_name;
+    document.getElementById('street').value = building.street;
+    document.getElementById('area').value = building.area;
+    document.getElementById('pincode').value = building.pincode;
+  }
+}
+</script>
+```
+
+## Data Collection Strategy
+
+### Phase 1: Bangalore Apartments/Societies
+- Target large residential complexes first
+- Partner with RWAs (Resident Welfare Associations)
+- "Claim Your Building Code" campaign
+
+### Phase 2: Commercial Buildings
+- Office complexes, malls, hospitals
+- Partner with facility management
+
+### Phase 3: Expansion
+- Replicate model in other metro cities
+- Crowdsource remaining addresses
+
+## Data Format
+
+`data/buildings.json`:
+```json
+{
+  "560102-AB3C5": {
+    "code": "560102-AB3C5",
+    "building_name": "Purva Riviera",
+    "street": "Marathahalli Bridge",
+    "area": "Marathahalli",
+    "landmark": "Near Innovative Multiplex",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "pincode": "560102",
+    "lat": 12.9592,
+    "lng": 77.7156
+  }
+}
+```
+
+## Development Roadmap
+
+- [x] Core lookup functionality
+- [x] Geolocation-based detection
+- [x] Building registration
+- [ ] QR code generation for building entrances
+- [ ] Mobile app (PWA)
+- [ ] Bulk import tools
+- [ ] Analytics dashboard
+- [ ] Expand to other cities
+
+## Tech Stack
+
+- **Frontend**: Vanilla JavaScript (no frameworks)
+- **Storage**: Static JSON files
+- **Hosting**: GitHub Pages (or any CDN)
+- **Geolocation**: Browser Geolocation API
+- **No dependencies**: Works in any modern browser
+
+## Contributing
+
+We're crowdsourcing building data! To add your building:
+
+1. Use the registration form
+2. Or submit a PR with your building details
+3. Ensure coordinates are accurate (use Google Maps)
+
+## License
+
+MIT License - Free to use and modify
+
+## Contact
+
+Questions? Open an issue or reach out at [your-email]
+
+---
+
+**Built with simplicity in mind. No backend, no complexity, just addresses.**

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Addressor - Find Your Building Code</title>
+  <meta name="description" content="Simple building address codes for India. Find your building instantly using your location.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>📍 Addressor</h1>
+    <p>Simple Building Address Codes for India</p>
+    <p class="subtitle">MVP: Bangalore Only</p>
+    <nav>
+      <a href="index.html">Find Address</a>
+      <a href="register.html">Register Building</a>
+      <a href="example-integration.html">Integration Demo</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Geolocation Section -->
+    <div class="card">
+      <h2>🎯 Find Your Building</h2>
+      <p>Enable location to auto-detect your building, or search manually.</p>
+
+      <button id="detectBtn" class="btn btn-primary btn-block btn-icon">
+        <span id="detectIcon">📡</span>
+        <span id="detectText">Use My Location</span>
+      </button>
+
+      <div id="locationResult" class="hidden"></div>
+    </div>
+
+    <!-- Manual Lookup Section -->
+    <div class="card">
+      <h2>🔍 Lookup by Code</h2>
+      <p>Already have a building code? Enter it below:</p>
+
+      <div class="form-group">
+        <label for="codeInput">Building Code</label>
+        <input
+          type="text"
+          id="codeInput"
+          placeholder="e.g., 560102-AB3C5"
+          maxlength="12"
+        >
+      </div>
+
+      <button id="lookupBtn" class="btn btn-primary btn-block">
+        Find Address
+      </button>
+
+      <div id="lookupResult" class="hidden"></div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card">
+      <h2>How It Works</h2>
+      <div class="grid">
+        <div class="feature">
+          <div class="feature-icon">📍</div>
+          <h3>Detect</h3>
+          <p>Enable location and we'll find your building instantly</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🏢</div>
+          <h3>Code</h3>
+          <p>Each building gets a unique, memorable code</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✨</div>
+          <h3>Share</h3>
+          <p>Use your code for deliveries and auto-fill forms</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built with ❤️ for India | No backend, no complexity, just addresses</p>
+    <p><a href="https://github.com/yourusername/addressor" target="_blank">View on GitHub</a></p>
+  </footer>
+
+  <script src="js/address-codes.js"></script>
+  <script>
+    // Detect Building Button
+    document.getElementById('detectBtn').addEventListener('click', async function() {
+      const btn = this;
+      const resultDiv = document.getElementById('locationResult');
+      const icon = document.getElementById('detectIcon');
+      const text = document.getElementById('detectText');
+
+      // Show loading state
+      btn.disabled = true;
+      icon.innerHTML = '<span class="spinner"></span>';
+      text.textContent = 'Detecting...';
+      resultDiv.className = 'hidden';
+
+      try {
+        const result = await AddressCodes.detectMyBuilding();
+
+        if (result.found && result.building) {
+          // Building found!
+          if (result.alternatives && result.alternatives.length > 0) {
+            // Multiple buildings - show alternatives
+            showBuildingPicker(result.building, result.alternatives, resultDiv);
+          } else {
+            // Single building found
+            showBuildingResult(result.building, resultDiv);
+          }
+        } else {
+          // No buildings found
+          resultDiv.innerHTML = `
+            <div class="alert alert-warning">
+              <strong>No buildings found nearby</strong><br>
+              ${result.message || 'Try searching manually or register your building.'}
+            </div>
+            <a href="register.html" class="btn btn-primary mt-20">Register Your Building</a>
+          `;
+          resultDiv.classList.remove('hidden');
+        }
+      } catch (error) {
+        // Error occurred
+        resultDiv.innerHTML = `
+          <div class="alert alert-error">
+            <strong>Error:</strong> ${error.message}
+          </div>
+        `;
+        resultDiv.classList.remove('hidden');
+      } finally {
+        // Reset button
+        btn.disabled = false;
+        icon.textContent = '📡';
+        text.textContent = 'Use My Location';
+      }
+    });
+
+    // Lookup Button
+    document.getElementById('lookupBtn').addEventListener('click', function() {
+      const code = document.getElementById('codeInput').value.trim();
+      const resultDiv = document.getElementById('lookupResult');
+
+      if (!code) {
+        resultDiv.innerHTML = `
+          <div class="alert alert-error">
+            Please enter a building code
+          </div>
+        `;
+        resultDiv.classList.remove('hidden');
+        return;
+      }
+
+      const building = AddressCodes.lookup(code);
+
+      if (building) {
+        showBuildingResult(building, resultDiv);
+      } else {
+        resultDiv.innerHTML = `
+          <div class="alert alert-error">
+            <strong>Code not found:</strong> ${code}<br>
+            Please check the code or <a href="register.html">register a new building</a>.
+          </div>
+        `;
+        resultDiv.classList.remove('hidden');
+      }
+    });
+
+    // Enter key support for lookup
+    document.getElementById('codeInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        document.getElementById('lookupBtn').click();
+      }
+    });
+
+    // Show single building result
+    function showBuildingResult(building, container) {
+      const formattedAddress = AddressCodes.formatAddress(building);
+      const distanceInfo = building.distance
+        ? `<span class="distance">📏 ${building.distance}m away</span>`
+        : '';
+
+      container.innerHTML = `
+        <div class="alert alert-success">
+          ✓ Building Found!
+        </div>
+        <div class="result-box">
+          <div class="address-code">${building.code}</div>
+          <div class="address-details">
+            <strong>Building:</strong> ${building.building_name}<br>
+            <strong>Street:</strong> ${building.street}<br>
+            <strong>Area:</strong> ${building.area}<br>
+            ${building.landmark ? `<strong>Landmark:</strong> ${building.landmark}<br>` : ''}
+            <strong>City:</strong> ${building.city} - ${building.pincode}<br>
+            <strong>State:</strong> ${building.state}<br>
+            ${distanceInfo}
+          </div>
+          <button onclick="copyToClipboard('${building.code}')" class="btn btn-secondary mt-20">
+            📋 Copy Code
+          </button>
+          <button onclick="shareCode('${building.code}', '${building.building_name}')" class="btn btn-secondary mt-20">
+            📤 Share
+          </button>
+        </div>
+      `;
+      container.classList.remove('hidden');
+    }
+
+    // Show building picker when multiple buildings found
+    function showBuildingPicker(primary, alternatives, container) {
+      const allBuildings = [primary, ...alternatives];
+
+      let html = `
+        <div class="alert alert-info">
+          Found ${allBuildings.length} buildings nearby. Please select yours:
+        </div>
+        <ul class="building-list">
+      `;
+
+      allBuildings.forEach(building => {
+        html += `
+          <li class="building-item" onclick="selectBuilding('${building.code}')">
+            <div class="building-name">${building.building_name}</div>
+            <div class="building-address">${building.area}, ${building.city}</div>
+            <span class="distance">📏 ${building.distance}m away</span>
+          </li>
+        `;
+      });
+
+      html += '</ul>';
+      container.innerHTML = html;
+      container.classList.remove('hidden');
+    }
+
+    // Select building from picker
+    window.selectBuilding = function(code) {
+      const building = AddressCodes.lookup(code);
+      if (building) {
+        const resultDiv = document.getElementById('locationResult');
+        showBuildingResult(building, resultDiv);
+      }
+    };
+
+    // Copy code to clipboard
+    window.copyToClipboard = function(code) {
+      navigator.clipboard.writeText(code).then(() => {
+        alert(`✓ Code copied: ${code}`);
+      }).catch(() => {
+        // Fallback for older browsers
+        const input = document.createElement('input');
+        input.value = code;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        alert(`✓ Code copied: ${code}`);
+      });
+    };
+
+    // Share code
+    window.shareCode = function(code, buildingName) {
+      const shareData = {
+        title: 'My Building Code',
+        text: `${buildingName} - ${code}`,
+        url: window.location.href + '?code=' + code
+      };
+
+      if (navigator.share) {
+        navigator.share(shareData);
+      } else {
+        copyToClipboard(code);
+        alert('Code copied! You can now share it.');
+      }
+    };
+
+    // Check URL for code parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlCode = urlParams.get('code');
+    if (urlCode) {
+      document.getElementById('codeInput').value = urlCode;
+      document.getElementById('lookupBtn').click();
+    }
+  </script>
+</body>
+</html>

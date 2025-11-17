@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Building - Addressor</title>
+  <meta name="description" content="Register your building and get a unique address code">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>📍 Addressor</h1>
+    <p>Register Your Building</p>
+    <nav>
+      <a href="index.html">Find Address</a>
+      <a href="register.html">Register Building</a>
+      <a href="example-integration.html">Integration Demo</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>🏢 Register a New Building</h2>
+      <p>Add your building to get a unique 5-character code that you can use for deliveries and more!</p>
+
+      <div id="alertBox" class="hidden"></div>
+
+      <form id="registerForm">
+        <!-- Auto-detect location -->
+        <div class="form-group">
+          <button type="button" id="autoFillBtn" class="btn btn-secondary btn-block btn-icon">
+            <span id="autoFillIcon">📍</span>
+            <span id="autoFillText">Auto-fill using my location</span>
+          </button>
+        </div>
+
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
+
+        <!-- Building Name -->
+        <div class="form-group">
+          <label for="buildingName">Building/Society Name *</label>
+          <input
+            type="text"
+            id="buildingName"
+            required
+            placeholder="e.g., Purva Riviera"
+          >
+        </div>
+
+        <!-- Street -->
+        <div class="form-group">
+          <label for="street">Street/Road</label>
+          <input
+            type="text"
+            id="street"
+            placeholder="e.g., Marathahalli Bridge Road"
+          >
+        </div>
+
+        <!-- Area -->
+        <div class="form-group">
+          <label for="area">Area/Locality *</label>
+          <input
+            type="text"
+            id="area"
+            required
+            placeholder="e.g., Marathahalli"
+          >
+        </div>
+
+        <!-- Landmark -->
+        <div class="form-group">
+          <label for="landmark">Nearby Landmark (optional)</label>
+          <input
+            type="text"
+            id="landmark"
+            placeholder="e.g., Near Innovative Multiplex"
+          >
+        </div>
+
+        <!-- City (Fixed to Bangalore for MVP) -->
+        <div class="form-group">
+          <label for="city">City *</label>
+          <input
+            type="text"
+            id="city"
+            required
+            value="Bangalore"
+            readonly
+            style="background-color: #f0f0f0;"
+          >
+          <small style="color: var(--text-secondary);">MVP supports Bangalore only</small>
+        </div>
+
+        <!-- State -->
+        <div class="form-group">
+          <label for="state">State *</label>
+          <input
+            type="text"
+            id="state"
+            required
+            value="Karnataka"
+          >
+        </div>
+
+        <!-- Pincode -->
+        <div class="form-group">
+          <label for="pincode">Pincode *</label>
+          <input
+            type="text"
+            id="pincode"
+            required
+            pattern="[0-9]{6}"
+            maxlength="6"
+            placeholder="e.g., 560102"
+          >
+        </div>
+
+        <!-- Coordinates (auto-filled) -->
+        <div class="form-group">
+          <label>GPS Coordinates (auto-detected)</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <input
+              type="number"
+              id="latitude"
+              step="any"
+              placeholder="Latitude"
+              readonly
+              style="background-color: #f0f0f0;"
+            >
+            <input
+              type="number"
+              id="longitude"
+              step="any"
+              placeholder="Longitude"
+              readonly
+              style="background-color: #f0f0f0;"
+            >
+          </div>
+          <small style="color: var(--text-secondary);">
+            GPS coordinates help detect your building automatically
+          </small>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+          Register Building
+        </button>
+      </form>
+
+      <div id="resultBox" class="hidden"></div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="card">
+      <h2>💡 Tips for Registration</h2>
+      <ul style="line-height: 2; color: var(--text-secondary);">
+        <li>Use the official building/society name</li>
+        <li>Click "Auto-fill" to detect your location automatically</li>
+        <li>GPS coordinates improve auto-detection accuracy</li>
+        <li>Your unique code will be generated instantly</li>
+        <li>Share your code with neighbors and delivery services</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built with ❤️ for India | No backend, no complexity, just addresses</p>
+    <p><a href="https://github.com/yourusername/addressor" target="_blank">View on GitHub</a></p>
+  </footer>
+
+  <script src="js/address-codes.js"></script>
+  <script>
+    // Auto-fill location
+    document.getElementById('autoFillBtn').addEventListener('click', async function() {
+      const btn = this;
+      const icon = document.getElementById('autoFillIcon');
+      const text = document.getElementById('autoFillText');
+      const alertBox = document.getElementById('alertBox');
+
+      // Show loading
+      btn.disabled = true;
+      icon.innerHTML = '<span class="spinner"></span>';
+      text.textContent = 'Detecting location...';
+
+      try {
+        const position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 10000
+          });
+        });
+
+        const { latitude, longitude } = position.coords;
+
+        // Fill coordinates
+        document.getElementById('latitude').value = latitude.toFixed(6);
+        document.getElementById('longitude').value = longitude.toFixed(6);
+
+        // Try to get address from reverse geocoding (if available)
+        // For now, just show success
+        alertBox.innerHTML = `
+          <div class="alert alert-success">
+            ✓ Location detected! Coordinates filled automatically.
+          </div>
+        `;
+        alertBox.classList.remove('hidden');
+
+      } catch (error) {
+        alertBox.innerHTML = `
+          <div class="alert alert-error">
+            <strong>Error:</strong> ${error.message || 'Could not detect location'}
+          </div>
+        `;
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        icon.textContent = '📍';
+        text.textContent = 'Auto-fill using my location';
+      }
+    });
+
+    // Form submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = {
+        building_name: document.getElementById('buildingName').value.trim(),
+        street: document.getElementById('street').value.trim(),
+        area: document.getElementById('area').value.trim(),
+        landmark: document.getElementById('landmark').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        pincode: document.getElementById('pincode').value.trim(),
+        lat: parseFloat(document.getElementById('latitude').value) || null,
+        lng: parseFloat(document.getElementById('longitude').value) || null
+      };
+
+      try {
+        const result = AddressCodes.registerBuilding(formData);
+
+        if (result.success) {
+          // Show success message
+          const resultBox = document.getElementById('resultBox');
+          resultBox.innerHTML = `
+            <div class="alert alert-success">
+              ✓ Building registered successfully!
+            </div>
+            <div class="result-box">
+              <h3>Your Building Code:</h3>
+              <div class="address-code">${result.code}</div>
+              <p>Save this code! You can use it for:</p>
+              <ul style="line-height: 2; margin: 15px 0;">
+                <li>Delivery addresses</li>
+                <li>Auto-filling forms</li>
+                <li>Sharing your location</li>
+              </ul>
+              <button onclick="copyCode('${result.code}')" class="btn btn-primary">
+                📋 Copy Code
+              </button>
+              <button onclick="downloadData()" class="btn btn-secondary">
+                💾 Download Data
+              </button>
+            </div>
+          `;
+          resultBox.classList.remove('hidden');
+
+          // Scroll to result
+          resultBox.scrollIntoView({ behavior: 'smooth' });
+
+          // Reset form
+          // document.getElementById('registerForm').reset();
+        }
+      } catch (error) {
+        const alertBox = document.getElementById('alertBox');
+        alertBox.innerHTML = `
+          <div class="alert alert-error">
+            <strong>Error:</strong> ${error.message}
+          </div>
+        `;
+        alertBox.classList.remove('hidden');
+      }
+    });
+
+    // Copy code to clipboard
+    window.copyCode = function(code) {
+      navigator.clipboard.writeText(code).then(() => {
+        alert(`✓ Code copied: ${code}`);
+      }).catch(() => {
+        alert(`Your code: ${code}`);
+      });
+    };
+
+    // Download updated data (for saving registrations)
+    window.downloadData = function() {
+      const dataStr = AddressCodes.exportData();
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'buildings.json';
+      link.click();
+      URL.revokeObjectURL(url);
+
+      alert('✓ Data downloaded! You can submit this to add your building to the database.');
+    };
+  </script>
+</body>
+</html>

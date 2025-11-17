@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Addressor CDN Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    h1 { color: #4F46E5; }
+    button {
+      background: #4F46E5;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover { background: #4338CA; }
+    input {
+      padding: 10px;
+      border: 2px solid #E5E7EB;
+      border-radius: 8px;
+      width: 200px;
+      font-size: 16px;
+    }
+    #result {
+      background: #F9FAFB;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+    .success { background: #ECFDF5; color: #065F46; }
+    .error { background: #FEF2F2; color: #991B1B; }
+    code {
+      background: #F3F4F6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Addressor CDN Test</h1>
+  <p>This page demonstrates using Addressor directly from the CDN.</p>
+
+  <div style="background: #EFF6FF; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+    <strong>📦 Loaded from:</strong><br>
+    <code id="cdn-url" style="font-size: 12px;"></code>
+  </div>
+
+  <h2>Test 1: Lookup by Code</h2>
+  <p>Try codes: <code>PU592</code>, <code>BR897</code>, <code>HP911</code></p>
+  <input type="text" id="codeInput" placeholder="e.g., PU592" maxlength="5">
+  <button onclick="testLookup()">🔍 Lookup</button>
+
+  <h2>Test 2: Auto-Detect Location</h2>
+  <p>Uses geolocation to find nearby buildings</p>
+  <button onclick="testGeoLocation()">📍 Detect My Building</button>
+
+  <h2>Test 3: Search</h2>
+  <input type="text" id="searchInput" placeholder="e.g., Whitefield">
+  <button onclick="testSearch()">🔎 Search</button>
+
+  <div id="result"></div>
+
+  <hr style="margin: 40px 0;">
+
+  <h3>Integration Code:</h3>
+  <pre style="background: #F3F4F6; padding: 15px; border-radius: 8px; overflow-x: auto;"><code>&lt;!-- Add this one line to your website --&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/theAutoBiography/addressor@main/js/address-codes.js"&gt;&lt;/script&gt;
+
+&lt;script&gt;
+// Then use it like this:
+const building = AddressCodes.lookup('PU592');
+console.log(building.building_name); // "Purva Riviera"
+&lt;/script&gt;</code></pre>
+
+  <!-- Load Addressor from CDN -->
+  <script src="https://cdn.jsdelivr.net/gh/theAutoBiography/addressor@main/js/address-codes.js"></script>
+
+  <script>
+    // Show CDN URL
+    document.getElementById('cdn-url').textContent =
+      'https://cdn.jsdelivr.net/gh/theAutoBiography/addressor@main/js/address-codes.js';
+
+    // Test 1: Lookup
+    async function testLookup() {
+      const code = document.getElementById('codeInput').value.trim().toUpperCase();
+      const resultDiv = document.getElementById('result');
+
+      if (!code) {
+        showResult('Please enter a code', 'error');
+        return;
+      }
+
+      await AddressCodes.init();
+      const building = AddressCodes.lookup(code);
+
+      if (building) {
+        showResult(`
+          <strong>✅ Found!</strong><br><br>
+          <strong>Code:</strong> ${building.code}<br>
+          <strong>Building:</strong> ${building.building_name}<br>
+          <strong>Area:</strong> ${building.area}<br>
+          <strong>City:</strong> ${building.city} - ${building.pincode}<br>
+          <strong>State:</strong> ${building.state}
+        `, 'success');
+      } else {
+        showResult(`❌ Code "${code}" not found. Try: PU592, BR897, HP911`, 'error');
+      }
+    }
+
+    // Test 2: Geolocation
+    async function testGeoLocation() {
+      const resultDiv = document.getElementById('result');
+      showResult('📡 Detecting location...', '');
+
+      try {
+        await AddressCodes.init();
+        const result = await AddressCodes.detectMyBuilding();
+
+        if (result.found && result.building) {
+          const b = result.building;
+          const dist = b.distance ? ` (${b.distance}m away)` : '';
+
+          showResult(`
+            <strong>✅ Building Found${dist}</strong><br><br>
+            <strong>Code:</strong> ${b.code}<br>
+            <strong>Building:</strong> ${b.building_name}<br>
+            <strong>Area:</strong> ${b.area}<br>
+            <strong>City:</strong> ${b.city} - ${b.pincode}<br>
+            ${result.alternatives && result.alternatives.length > 0 ?
+              `<br><em>Note: ${result.alternatives.length} other building(s) found nearby</em>` : ''}
+          `, 'success');
+        } else {
+          showResult(`
+            ⚠️ No buildings found nearby.<br><br>
+            <strong>Your location:</strong><br>
+            Lat: ${result.location?.latitude.toFixed(4)}<br>
+            Lng: ${result.location?.longitude.toFixed(4)}<br>
+            Accuracy: ±${Math.round(result.location?.accuracy)}m<br><br>
+            <em>Note: MVP only covers select Bangalore buildings.</em>
+          `, 'error');
+        }
+      } catch (error) {
+        showResult(`❌ Error: ${error.message}<br><br>
+          <em>Make sure you allow location access.</em>`, 'error');
+      }
+    }
+
+    // Test 3: Search
+    async function testSearch() {
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) {
+        showResult('Please enter a search term', 'error');
+        return;
+      }
+
+      await AddressCodes.init();
+      const results = AddressCodes.search(query);
+
+      if (results.length > 0) {
+        let html = `<strong>✅ Found ${results.length} result(s):</strong><br><br>`;
+        results.forEach(b => {
+          html += `<strong>${b.code}</strong> - ${b.building_name}, ${b.area}<br>`;
+        });
+        showResult(html, 'success');
+      } else {
+        showResult(`❌ No results for "${query}"`, 'error');
+      }
+    }
+
+    // Helper to show results
+    function showResult(html, type) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = html;
+      resultDiv.className = type;
+      resultDiv.style.display = 'block';
+    }
+
+    // Auto-load data on page load
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await AddressCodes.init();
+        console.log('✓ Addressor loaded successfully');
+        console.log('✓ Buildings loaded:', Object.keys(AddressCodes.buildings).length);
+      } catch (error) {
+        console.error('Failed to load Addressor:', error);
+      }
+    });
+
+    // Keyboard support
+    document.getElementById('codeInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') testLookup();
+    });
+
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') testSearch();
+    });
+  </script>
+</body>
+</html>

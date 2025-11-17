@@ -282,9 +282,10 @@ class AddressCodes {
       throw new Error('Missing required fields');
     }
 
-    // Validate Bangalore only (MVP restriction)
-    if (city.toLowerCase() !== 'bangalore' && city.toLowerCase() !== 'bengaluru') {
-      throw new Error('MVP supports Bangalore only');
+    // Currently supported cities
+    const supportedCities = ['bangalore', 'bengaluru', 'mumbai', 'navi mumbai', 'thane', 'gurgaon', 'gurugram'];
+    if (!supportedCities.includes(city.toLowerCase())) {
+      console.warn(`City "${city}" not yet in database, but allowing registration`);
     }
 
     // Generate unique code

@@ -2,9 +2,14 @@
 
 A lightweight, **no-backend** solution for building-level address codes in India. Each building gets a unique, memorable code that can be used for deliveries, navigation, and form auto-fill.
 
-## MVP Scope: Bangalore Only
+## Coverage
 
-This MVP focuses exclusively on Bangalore to validate the concept before expanding to other cities.
+**55 major residential societies** across India:
+- **Bangalore** (40 societies): Whitefield, HSR Layout, Koramangala, Bellandur, JP Nagar, BTM, Indiranagar, Marathahalli, Electronic City, Sarjapur, Hennur, and more
+- **Mumbai & MMR** (14 societies): Powai, Andheri, Thane, Navi Mumbai, Chembur, Mulund, Parel, Kharghar, and more
+- **Gurgaon** (1 society): Golf Course Road area
+
+Expanding to more cities soon!
 
 ## How It Works
 

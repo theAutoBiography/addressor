@@ -10,12 +10,16 @@ This MVP focuses exclusively on Bangalore to validate the concept before expandi
 
 ### Address Code Format
 ```
-PINCODE-BBBBB
+LL###
 ```
-- **PINCODE**: 6-digit postal code
-- **BBBBB**: 5-character unique building code (avoids confusing characters like 0/O, 1/I/L)
+- **LL**: 2 letters (A-Z, excluding I and O to avoid confusion)
+- **###**: 3 digits (0-9)
+- **Total Permutations**: 24 × 24 × 1,000 = **576,000 unique codes**
 
-**Example**: `560102-AB3C5` → Purva Riviera, Marathahalli
+**Examples**:
+- `PU592` → Purva Riviera, Marathahalli
+- `BR897` → Brigade Metropolis, Whitefield
+- `AB123` → Your Building
 
 ### Core Features
 
@@ -134,8 +138,8 @@ async function detectAddress() {
 `data/buildings.json`:
 ```json
 {
-  "560102-AB3C5": {
-    "code": "560102-AB3C5",
+  "PU592": {
+    "code": "PU592",
     "building_name": "Purva Riviera",
     "street": "Marathahalli Bridge",
     "area": "Marathahalli",

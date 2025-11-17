@@ -29,41 +29,59 @@ class AddressCodes {
 
   /**
    * Generate unique building code
-   * Format: PINCODE-BBBBB (e.g., 560102-AB3C5)
-   * Avoids confusing characters: 0/O, 1/I/L
+   * Format: LL### (e.g., AB123, XY456)
+   * - First 2 chars: Letters (A-Z, excluding I, O to avoid confusion)
+   * - Last 3 chars: Digits (0-9)
+   * - Total permutations: 24 × 24 × 1000 = 576,000 codes
    */
   generateCode(pincode, buildingName) {
-    // Readable characters only (no 0, O, 1, I, L)
-    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    // Letters only (excluding I, O to avoid confusion with 1, 0)
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    // All digits
+    const digits = '0123456789';
 
-    // Try to make it semi-memorable using building name
-    let code = '';
-    const cleanName = buildingName.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    // Try to use first 2 letters from building name if available
+    let letterPart = '';
+    const cleanName = buildingName.toUpperCase().replace(/[^A-Z]/g, '');
 
-    // Use first 2 chars from building name if available
     if (cleanName.length >= 2) {
-      code = cleanName.substring(0, 2);
-    } else if (cleanName.length === 1) {
-      code = cleanName + chars[Math.floor(Math.random() * chars.length)];
-    } else {
-      code = chars[Math.floor(Math.random() * chars.length)] +
-             chars[Math.floor(Math.random() * chars.length)];
+      // Use first 2 letters from name (if not I or O)
+      for (let i = 0; i < cleanName.length && letterPart.length < 2; i++) {
+        if (letters.includes(cleanName[i])) {
+          letterPart += cleanName[i];
+        }
+      }
     }
 
-    // Add 3 random characters
+    // Fill remaining letters randomly
+    while (letterPart.length < 2) {
+      letterPart += letters[Math.floor(Math.random() * letters.length)];
+    }
+
+    // Generate 3 random digits
+    let digitPart = '';
     for (let i = 0; i < 3; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
+      digitPart += digits[Math.floor(Math.random() * digits.length)];
     }
 
-    const fullCode = `${pincode}-${code}`;
+    const code = letterPart + digitPart;
 
     // Ensure uniqueness
-    if (this.buildings[fullCode]) {
+    if (this.buildings[code]) {
       // If collision, randomize completely
-      return this.generateCode(pincode, Math.random().toString());
+      const randomLetters = letters[Math.floor(Math.random() * letters.length)] +
+                           letters[Math.floor(Math.random() * letters.length)];
+      const randomDigits = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+      const randomCode = randomLetters + randomDigits;
+
+      // Recursive check (in practice, collisions are rare with 576k combinations)
+      if (this.buildings[randomCode]) {
+        return this.generateCode(pincode, Math.random().toString());
+      }
+      return randomCode;
     }
 
-    return fullCode;
+    return code;
   }
 
   /**

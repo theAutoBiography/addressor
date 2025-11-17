@@ -1,6 +1,6 @@
 {
-  "PU2R5": {
-    "code": "PU2R5",
+  "PU592": {
+    "code": "PU592",
     "building_name": "Purva Riviera",
     "street": "Marathahalli Bridge",
     "area": "Marathahalli",
@@ -11,8 +11,8 @@
     "lat": 12.9592,
     "lng": 77.7156
   },
-  "BR3K8": {
-    "code": "BR3K8",
+  "BR897": {
+    "code": "BR897",
     "building_name": "Brigade Metropolis",
     "street": "Garudachar Palya Main Road",
     "area": "Whitefield",
@@ -23,8 +23,8 @@
     "lat": 12.9897,
     "lng": 77.7414
   },
-  "PR6M9": {
-    "code": "PR6M9",
+  "PR698": {
+    "code": "PR698",
     "building_name": "Prestige Shantiniketan",
     "street": "Whitefield Main Road",
     "area": "Whitefield",
@@ -35,8 +35,8 @@
     "lat": 12.9698,
     "lng": 77.7499
   },
-  "SO4N3": {
-    "code": "SO4N3",
+  "SC358": {
+    "code": "SC358",
     "building_name": "Sobha City",
     "street": "Thanisandra Main Road",
     "area": "Thanisandra",
@@ -47,8 +47,8 @@
     "lat": 13.0358,
     "lng": 77.6201
   },
-  "GO7P2": {
-    "code": "GO7P2",
+  "GW358": {
+    "code": "GW358",
     "building_name": "Godrej Woodsman Estate",
     "street": "Bellary Road",
     "area": "Hebbal",
@@ -59,8 +59,8 @@
     "lat": 13.0358,
     "lng": 77.6051
   },
-  "MA8Q4": {
-    "code": "MA8Q4",
+  "ME925": {
+    "code": "ME925",
     "building_name": "Mantri Espana",
     "street": "Outer Ring Road",
     "area": "Bellandur",
@@ -71,8 +71,8 @@
     "lat": 12.9259,
     "lng": 77.6766
   },
-  "BR9R6": {
-    "code": "BR9R6",
+  "BG100": {
+    "code": "BG100",
     "building_name": "Brigade Gardenia",
     "street": "Yelahanka New Town",
     "area": "Yelahanka",
@@ -83,8 +83,8 @@
     "lat": 13.1007,
     "lng": 77.5963
   },
-  "EM2S7": {
-    "code": "EM2S7",
+  "EP934": {
+    "code": "EP934",
     "building_name": "Embassy Pristine",
     "street": "Bellandur Main Road",
     "area": "Bellandur",
@@ -95,8 +95,8 @@
     "lat": 12.9343,
     "lng": 77.6753
   },
-  "SH3T8": {
-    "code": "SH3T8",
+  "SM948": {
+    "code": "SM948",
     "building_name": "Shobha Marvilla",
     "area": "Varthur",
     "street": "Varthur Main Road",
@@ -107,8 +107,8 @@
     "lat": 12.9485,
     "lng": 77.7466
   },
-  "AP4U9": {
-    "code": "AP4U9",
+  "AP928": {
+    "code": "AP928",
     "building_name": "Adarsh Palm Retreat",
     "street": "Bellandur Outer Ring Road",
     "area": "Bellandur",
@@ -119,8 +119,8 @@
     "lat": 12.9281,
     "lng": 77.6737
   },
-  "KO5V2": {
-    "code": "KO5V2",
+  "KA935": {
+    "code": "KA935",
     "building_name": "Koramangala Oakwood Apartments",
     "street": "80 Feet Road",
     "area": "Koramangala 5th Block",
@@ -131,8 +131,8 @@
     "lat": 12.9352,
     "lng": 77.6192
   },
-  "IN6W3": {
-    "code": "IN6W3",
+  "NS971": {
+    "code": "NS971",
     "building_name": "Indiranagar Silverstone",
     "street": "100 Feet Road",
     "area": "Indiranagar",
@@ -143,8 +143,8 @@
     "lat": 12.9719,
     "lng": 77.6412
   },
-  "HS7X4": {
-    "code": "HS7X4",
+  "HP911": {
+    "code": "HP911",
     "building_name": "HSR Parkview Apartments",
     "street": "27th Main Road",
     "area": "HSR Layout Sector 1",
@@ -155,8 +155,8 @@
     "lat": 12.9116,
     "lng": 77.6473
   },
-  "EL8Y5": {
-    "code": "EL8Y5",
+  "EC845": {
+    "code": "EC845",
     "building_name": "Electronic City Phase 1 Apartments",
     "street": "Hosur Road",
     "area": "Electronic City Phase 1",
@@ -167,8 +167,8 @@
     "lat": 12.8456,
     "lng": 77.6603
   },
-  "WH9Z6": {
-    "code": "WH9Z6",
+  "WP991": {
+    "code": "WP991",
     "building_name": "Whitefield Paradise",
     "street": "ITPL Main Road",
     "area": "Whitefield",
@@ -179,8 +179,8 @@
     "lat": 12.9916,
     "lng": 77.7315
   },
-  "SA2A7": {
-    "code": "SA2A7",
+  "SG956": {
+    "code": "SG956",
     "building_name": "Salarpuria Sattva Greenage",
     "street": "Outer Ring Road",
     "area": "Marathahalli",

@@ -7,7 +7,16 @@ class AddressCodes {
   constructor() {
     this.buildings = {};
     this.loaded = false;
-    this.dataPath = 'data/buildings.json';
+
+    // Auto-detect data path: use CDN if loaded from CDN, otherwise local
+    const scriptSrc = document.currentScript?.src || '';
+    if (scriptSrc.includes('cdn.jsdelivr.net') || scriptSrc.includes('github.io')) {
+      // Loaded from CDN - use CDN data path
+      this.dataPath = scriptSrc.replace('/js/address-codes.js', '/data/buildings.json');
+    } else {
+      // Loaded locally - use relative path
+      this.dataPath = 'data/buildings.json';
+    }
   }
 
   /**

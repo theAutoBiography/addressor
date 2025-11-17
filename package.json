@@ -1,0 +1,40 @@
+{
+  "name": "addressor",
+  "version": "1.0.0",
+  "description": "Simple building address codes for India - No backend required",
+  "main": "js/address-codes.js",
+  "keywords": [
+    "address",
+    "india",
+    "bangalore",
+    "geocoding",
+    "geolocation",
+    "address-autocomplete",
+    "checkout",
+    "delivery"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theAutoBiography/addressor.git"
+  },
+  "author": "theAutoBiography",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/theAutoBiography/addressor/issues"
+  },
+  "homepage": "https://github.com/theAutoBiography/addressor#readme",
+  "files": [
+    "js/address-codes.js",
+    "data/buildings.json",
+    "css/styles.css",
+    "index.html",
+    "register.html",
+    "example-integration.html"
+  ],
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}

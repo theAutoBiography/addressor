@@ -68,18 +68,38 @@ LL###
 
 ## Quick Start
 
-### 1. Try the Demo
+### For End Users
+
+**Try the Live Demo**: [theautobiography.github.io/addressor](https://theautobiography.github.io/addressor)
+
+### For Developers
+
+**Add to your website** (one line):
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/theAutoBiography/addressor@main/js/address-codes.js"></script>
+```
+
+Then use:
+```javascript
+const result = await AddressCodes.detectMyBuilding();
+```
+
+See [INTEGRATION.md](INTEGRATION.md) for full integration guide.
+
+### For Local Testing
 
 ```bash
 # Clone the repo
-git clone https://github.com/yourusername/addressor.git
+git clone https://github.com/theAutoBiography/addressor.git
 cd addressor
 
 # Open in browser
 open index.html
-```
 
-Or visit: [Live Demo](#) (coming soon)
+# Or serve with Python
+python3 -m http.server 8000
+```
 
 ### 2. Find Your Building
 
@@ -180,14 +200,42 @@ We're crowdsourcing building data! To add your building:
 2. Or submit a PR with your building details
 3. Ensure coordinates are accurate (use Google Maps)
 
+## 🚀 Use It Today
+
+Your code is **already live** and ready to use!
+
+### One-Line Integration
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/theAutoBiography/addressor@main/js/address-codes.js"></script>
+```
+
+### Full Deployment Options
+
+- **jsDelivr CDN**: ✅ Live now (no setup needed)
+- **GitHub Pages**: 5 min setup
+- **Netlify/Vercel**: 2 min setup
+- **NPM Package**: Coming soon
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for all options.
+
+## 📚 Documentation
+
+- **[INTEGRATION.md](INTEGRATION.md)** - How to add to your website
+- **[DEPLOYMENT.md](DEPLOYMENT.md)** - How to deploy and make it available
+
 ## License
 
 MIT License - Free to use and modify
 
 ## Contact
 
-Questions? Open an issue or reach out at [your-email]
+- 🐛 Issues: [github.com/theAutoBiography/addressor/issues](https://github.com/theAutoBiography/addressor/issues)
+- 💬 Discussions: Open an issue for questions
+- 📧 Email: [Contact via GitHub]
 
 ---
 
 **Built with simplicity in mind. No backend, no complexity, just addresses.**
+
+**Status**: ✅ Live and ready to use | 📍 Bangalore MVP | 🚀 576,000 possible codes

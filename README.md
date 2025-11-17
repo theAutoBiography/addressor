@@ -4,12 +4,28 @@ A lightweight, **no-backend** solution for building-level address codes in India
 
 ## Coverage
 
-**55 major residential societies** across India:
-- **Bangalore** (40 societies): Whitefield, HSR Layout, Koramangala, Bellandur, JP Nagar, BTM, Indiranagar, Marathahalli, Electronic City, Sarjapur, Hennur, and more
-- **Mumbai & MMR** (14 societies): Powai, Andheri, Thane, Navi Mumbai, Chembur, Mulund, Parel, Kharghar, and more
+**130 major residential societies** across India:
+- **Bangalore** (115 societies): Comprehensive coverage across all major areas
+  * **Whitefield** (15+): Brigade, Prestige, Adarsh, Rohan, Godrej properties
+  * **Sarjapur Road** (12+): Sobha, Salarpuria Sattva, Prestige, Rohan projects
+  * **Bellandur** (10+): Mantri, Embassy, Adarsh, Sobha complexes
+  * **Electronic City** (5+): Sobha Silicon Oasis, Prestige, Electronic City apartments
+  * **Hebbal/Manyata** (8+): Godrej, Mantri, Prestige, Brigade near tech parks
+  * **Yelahanka** (6+): Brigade, Purva, Sobha societies
+  * **JP Nagar/BTM** (8+): Brigade, Prestige, BTM Sapphire
+  * **HSR Layout** (3): Parkview, HSR Emerald, Rohan Abhilasha
+  * **Koramangala** (2): Oakwood Apartments, Koramangala Greens
+  * **Indiranagar** (1): Silverstone
+  * **Bannerghatta Road** (8+): Brigade, Prestige, Adarsh projects
+  * **Hennur/Banaswadi** (6+): Mantri, Sobha, Brigade properties
+  * **Kanakapura Road** (5+): Mantri, Godrej, Prestige, Rohan
+  * **Devanahalli** (3): Brigade Orchards, Sobha Creek near Airport
+  * **Other areas**: Marathahalli, Varthur, Kalyan Nagar, Jakkur, Kengeri, Frazer Town, Yeshwanthpur, RT Nagar, Padmanabhanagar, and more
+
+- **Mumbai & MMR** (14 societies): Powai, Andheri, Thane, Navi Mumbai, Chembur, Mulund, Parel, Kharghar
 - **Gurgaon** (1 society): Golf Course Road area
 
-Expanding to more cities soon!
+**Major Builders Covered**: Brigade, Prestige, Sobha, Mantri, Salarpuria Sattva, Adarsh, Purva, Godrej, Rohan, and more
 
 ## How It Works
 

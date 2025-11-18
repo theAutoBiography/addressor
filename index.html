@@ -139,7 +139,7 @@
     });
 
     // Lookup Button
-    document.getElementById('lookupBtn').addEventListener('click', function() {
+    document.getElementById('lookupBtn').addEventListener('click', async function() {
       const code = document.getElementById('codeInput').value.trim();
       const resultDiv = document.getElementById('lookupResult');
 
@@ -153,7 +153,7 @@
         return;
       }
 
-      const building = AddressCodes.lookup(code);
+      const building = await AddressCodes.lookup(code);
 
       if (building) {
         showBuildingResult(building, resultDiv);
@@ -235,8 +235,8 @@
     }
 
     // Select building from picker
-    window.selectBuilding = function(code) {
-      const building = AddressCodes.lookup(code);
+    window.selectBuilding = async function(code) {
+      const building = await AddressCodes.lookup(code);
       if (building) {
         const resultDiv = document.getElementById('locationResult');
         showBuildingResult(building, resultDiv);
@@ -276,12 +276,14 @@
     };
 
     // Check URL for code parameter
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlCode = urlParams.get('code');
-    if (urlCode) {
-      document.getElementById('codeInput').value = urlCode;
-      document.getElementById('lookupBtn').click();
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlCode = urlParams.get('code');
+      if (urlCode) {
+        document.getElementById('codeInput').value = urlCode;
+        document.getElementById('lookupBtn').click();
+      }
+    });
   </script>
 </body>
 </html>

@@ -105,7 +105,8 @@ class AddressCodes {
   /**
    * Get all buildings in a pincode
    */
-  getBuildingsByPincode(pincode) {
+  async getBuildingsByPincode(pincode) {
+    await this.init();
     return Object.values(this.buildings).filter(
       building => building.pincode === pincode
     );
@@ -268,7 +269,9 @@ class AddressCodes {
    * @param {Object} buildingData - Building information
    * @returns {Object} - Generated code and building data
    */
-  registerBuilding(buildingData) {
+  async registerBuilding(buildingData) {
+    await this.init();
+
     const {
       building_name,
       street,
@@ -350,7 +353,8 @@ class AddressCodes {
   /**
    * Search buildings by name or area
    */
-  search(query) {
+  async search(query) {
+    await this.init();
     const lowerQuery = query.toLowerCase();
 
     return Object.values(this.buildings).filter(building => {

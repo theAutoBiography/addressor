@@ -183,7 +183,7 @@
     });
 
     // Lookup by code
-    document.getElementById('lookupCode').addEventListener('click', function() {
+    document.getElementById('lookupCode').addEventListener('click', async function() {
       const code = document.getElementById('addressCode').value.trim().toUpperCase();
 
       if (!code) {
@@ -191,7 +191,7 @@
         return;
       }
 
-      const building = AddressCodes.lookup(code);
+      const building = await AddressCodes.lookup(code);
 
       if (building) {
         fillAddressForm(building);

@@ -78,18 +78,16 @@
           >
         </div>
 
-        <!-- City (Fixed to Bangalore for MVP) -->
+        <!-- City -->
         <div class="form-group">
           <label for="city">City *</label>
           <input
             type="text"
             id="city"
             required
-            value="Bangalore"
-            readonly
-            style="background-color: #f0f0f0;"
+            placeholder="e.g., Bangalore, Mumbai, Delhi"
           >
-          <small style="color: var(--text-secondary);">MVP supports Bangalore only</small>
+          <small style="color: var(--text-secondary);">Currently supported: Bangalore, Mumbai, Navi Mumbai, Thane, Gurgaon</small>
         </div>
 
         <!-- State -->
@@ -170,6 +168,7 @@
   </footer>
 
   <script src="js/address-codes.js"></script>
+  <script src="js/pincode-api.js"></script>
   <script>
     // Auto-fill location
     document.getElementById('autoFillBtn').addEventListener('click', async function() {
@@ -217,6 +216,54 @@
         btn.disabled = false;
         icon.textContent = '📍';
         text.textContent = 'Auto-fill using my location';
+      }
+    });
+
+    // Pincode auto-fill using India Post API
+    document.getElementById('pincode').addEventListener('blur', async function() {
+      const pincode = this.value.trim();
+      const alertBox = document.getElementById('alertBox');
+
+      if (pincode.length !== 6) return;
+
+      // Show loading
+      this.style.background = '#FEF3C7';
+      this.disabled = true;
+
+      try {
+        const result = await PincodeAPI.validate(pincode);
+
+        if (result.valid && result.data) {
+          // Auto-fill city and state (skip for Bangalore MVP)
+          // document.getElementById('city').value = result.data.city;
+          // document.getElementById('state').value = result.data.state;
+
+          // Show success message
+          alertBox.innerHTML = `
+            <div class="alert alert-success">
+              ✓ Valid pincode: ${result.data.city}, ${result.data.state}
+            </div>
+          `;
+          alertBox.classList.remove('hidden');
+
+          // Auto-hide after 3 seconds
+          setTimeout(() => {
+            alertBox.classList.add('hidden');
+          }, 3000);
+
+        } else {
+          alertBox.innerHTML = `
+            <div class="alert alert-warning">
+              ⚠️ ${result.message || 'Invalid pincode'}
+            </div>
+          `;
+          alertBox.classList.remove('hidden');
+        }
+      } catch (error) {
+        console.error('Pincode API error:', error);
+      } finally {
+        this.style.background = '';
+        this.disabled = false;
       }
     });
 

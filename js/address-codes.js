@@ -96,7 +96,8 @@ class AddressCodes {
   /**
    * Lookup address by code
    */
-  lookup(code) {
+  async lookup(code) {
+    await this.init();
     const upperCode = code.toUpperCase().trim();
     return this.buildings[upperCode] || null;
   }
@@ -193,6 +194,9 @@ class AddressCodes {
    * @returns {Promise} - Resolves to building object or null
    */
   async detectMyBuilding() {
+    // Ensure data is loaded first
+    await this.init();
+
     if (!navigator.geolocation) {
       throw new Error('Geolocation not supported by your browser');
     }
